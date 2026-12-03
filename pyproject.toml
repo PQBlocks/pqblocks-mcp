@@ -11,7 +11,7 @@ authors = [{ name = "PQBlocks", email = "engineering@pqblocks.org" }]
 license = { text = "Apache-2.0" }
 requires-python = ">=3.10"
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
