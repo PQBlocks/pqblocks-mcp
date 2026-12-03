@@ -87,6 +87,6 @@ for f in check_config('key = rsa.generate_private_key(key_size=2048)')["findings
 pip install -e ".[test]" && pytest -q
 ```
 
-## Part of PQBlocks, a QubitRock project
+## Part of PQBlocks
 
 [PQBlocks](https://pqblocks.github.io) builds verified building blocks for the post-quantum era. See also [`pqblocks-skills`](https://github.com/PQBlocks/pqblocks-skills) (Claude skill, Cursor rule, AGENTS.md) and the [package catalog](https://pqblocks.github.io/packages/). Licensed under Apache-2.0.
