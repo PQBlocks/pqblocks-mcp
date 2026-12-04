@@ -1795,7 +1795,7 @@
    "package": "pqblocks-acvp",
    "import": "pqblocks_acvp",
    "import_npm": null,
-   "version": "0.2.0",
+   "version": "0.1.0",
    "repo": "PQBlocks/acvp-conformance",
    "url": "https://github.com/PQBlocks/acvp-conformance",
    "area": "Conformance",
