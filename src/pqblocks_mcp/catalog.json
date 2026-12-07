@@ -566,6 +566,82 @@
    "verified": true
   },
   {
+   "package": "pqblocks-sigstore-ml-dsa",
+   "import": "pqblocks_sigstore_ml_dsa",
+   "import_npm": null,
+   "version": "0.1.0",
+   "repo": "PQBlocks/sigstore-ml-dsa",
+   "url": "https://github.com/PQBlocks/sigstore-ml-dsa",
+   "area": "PQ cryptography",
+   "kind": "pq",
+   "ecosystem": "python",
+   "summary": "FIPS 204 ML-DSA verification and DSSE/Rekor protocol glue for Sigstore",
+   "intro": [
+    "FIPS 204 ML-DSA (`ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`) signing, verification, RFC 9881 X.509 certificate envelopes, DSSE v1 envelope assembly, and Rekor log metadata glue for Sigstore workflows.",
+    "`pqblocks-sigstore-ml-dsa` delegates all FIPS 204 ML-DSA cryptographic primitives to [`cryptography`](https://cryptography.io/) (`cryptography>=50.0.1`) rather than re-implementing lattice arithmetic in Python. This package is conformance-verified against NIST ACVP and Project Wycheproof test vectors; it is not FIPS 140-3 certified."
+   ],
+   "keywords": [
+    "dsse",
+    "fips-204",
+    "ml-dsa",
+    "post-quantum",
+    "pqc",
+    "rekor",
+    "rfc-9881",
+    "sigstore"
+   ],
+   "topics": [
+    "pqblocks",
+    "python",
+    "pq-crypto",
+    "sigstore",
+    "ml-dsa",
+    "fips-204",
+    "post-quantum-cryptography"
+   ],
+   "python": ">=3.11",
+   "cli": [
+    "pqblocks-sigstore-ml-dsa"
+   ],
+   "status": "Stable",
+   "on_pypi": null,
+   "on_npm": null,
+   "install": "pip install git+https://github.com/PQBlocks/sigstore-ml-dsa",
+   "install_pip": "pip install git+https://github.com/PQBlocks/sigstore-ml-dsa",
+   "install_npm": null,
+   "install_c": null,
+   "has_c_sdk": false,
+   "c_headers": [],
+   "c_libs": [],
+   "needs_liboqs": false,
+   "quickstart": "from pqblocks_sigstore_ml_dsa import (\n    MLDSASigner,\n    assemble_dsse,\n    dsse_pae,\n    verify_rekor_inclusion,\n)\n\nsigner = MLDSASigner.generate(level=\"ML-DSA-65\")\npayload = b'{\"_type\": \"https://in-toto.io/Statement/v1\", \"subject\": []}'\npayload_type = \"application/vnd.in-toto+json\"\n\npae = dsse_pae(payload_type, payload)\nsignature = signer.sign(pae, context=\"sigstore-bundle-v1\")\nenvelope = assemble_dsse(signature, payload, payload_type)\n\nverifier = signer.public_key()\nassert verifier.verify(signature, pae, context=\"sigstore-bundle-v1\") is True\nassert verifier.verify(signature, pae, context=\"wrong-context\") is False\n\nrekor_entry = {\n    \"uuid\": \"a1b2c3d4-e5f6-7890-1234-567890abcdef\",\n    \"integratedTime\": \"2026-12-07T06:00:00Z\",\n    \"logIndex\": 1001,\n}\nassert verify_rekor_inclusion(envelope, rekor_entry) is True\nprint(f\"ML-DSA-65 OK: sig_bytes={len(signature)}\")\n",
+   "quickstart_lang": "python",
+   "examples": [
+    "quickstart.py"
+   ],
+   "docs": {
+    "README.md": "https://github.com/PQBlocks/sigstore-ml-dsa/blob/main/README.md",
+    "AGENTS.md": "https://github.com/PQBlocks/sigstore-ml-dsa/blob/main/AGENTS.md",
+    "SECURITY_NOTES.md": "https://github.com/PQBlocks/sigstore-ml-dsa/blob/main/SECURITY_NOTES.md",
+    "TESTING.md": "https://github.com/PQBlocks/sigstore-ml-dsa/blob/main/TESTING.md",
+    "BENCHMARKS.md": "https://github.com/PQBlocks/sigstore-ml-dsa/blob/main/BENCHMARKS.md",
+    "EVIDENCE.md": "https://github.com/PQBlocks/sigstore-ml-dsa/blob/main/EVIDENCE.md",
+    "VERIFICATION_REPORT.md": "https://github.com/PQBlocks/sigstore-ml-dsa/blob/main/VERIFICATION_REPORT.md",
+    "USE_CASES.md": "https://github.com/PQBlocks/sigstore-ml-dsa/blob/main/USE_CASES.md",
+    "CHANGELOG.md": "https://github.com/PQBlocks/sigstore-ml-dsa/blob/main/CHANGELOG.md"
+   },
+   "sections": [
+    "Installation",
+    "Quickstart",
+    "Architecture",
+    "CLI Usage (`pqblocks-sigstore-ml-dsa`)",
+    "Public API Summary",
+    "Verification & Benchmarks",
+    "Maintainer & License"
+   ],
+   "verified": true
+  },
+  {
    "package": "pqblocks-agility",
    "import": "pqblocks_agility",
    "import_npm": null,
@@ -645,6 +721,79 @@
     "Security Notes",
     "Verification",
     "Part of PQBlocks"
+   ],
+   "verified": true
+  },
+  {
+   "package": "pqblocks-binary-cbom",
+   "import": "pqblocks_binary_cbom",
+   "import_npm": null,
+   "version": "0.1.0",
+   "repo": "PQBlocks/binary-deadline-cbom",
+   "url": "https://github.com/PQBlocks/binary-deadline-cbom",
+   "area": "Migration & readiness",
+   "kind": "pq",
+   "ecosystem": "python",
+   "summary": "Binary Deadline Cryptographic Bill of Materials (CBOM) SDK",
+   "intro": [
+    "**pqblocks-binary-cbom** is a Python SDK and CLI that statically scans compiled binary artifacts (ELF, PE32/PE32+, and OCI/tar container layers), detects embedded cryptographic primitives, maps each quantum-vulnerable algorithm to its **OMB M-26-15** and **NIST IR 8547** migration deadline and **FIPS 203/204/205** post-quantum replacement, and emits deterministic **CycloneDX 1.6** CBOMs in JSON or canonical RFC 8949 CBOR.",
+    "**Scope Notice:** `pqblocks-binary-cbom` is a static binary inventory and compliance-mapping tool. It does **not** implement cryptographic primitives and is **not** FIPS 140-3 or CMVP validated."
+   ],
+   "keywords": [
+    "binary-analysis",
+    "cbom",
+    "cyclonedx",
+    "nist-ir-8547",
+    "omb-m-26-15",
+    "post-quantum-cryptography",
+    "pqc"
+   ],
+   "topics": [
+    "pqblocks",
+    "python",
+    "pq-migration",
+    "cbom",
+    "cyclonedx",
+    "cnsa-2",
+    "binary-analysis"
+   ],
+   "python": ">=3.10",
+   "cli": [
+    "pqblocks-binary-cbom"
+   ],
+   "status": "Stable",
+   "on_pypi": null,
+   "on_npm": null,
+   "install": "pip install git+https://github.com/PQBlocks/binary-deadline-cbom",
+   "install_pip": "pip install git+https://github.com/PQBlocks/binary-deadline-cbom",
+   "install_npm": null,
+   "install_c": null,
+   "has_c_sdk": false,
+   "c_headers": [],
+   "c_libs": [],
+   "needs_liboqs": false,
+   "quickstart": "import json\nimport os\nimport tempfile\nfrom pqblocks_binary_cbom import ScanConfig, pqblocks_scan\n\n# Minimal valid ELF64 binary embedding an ECDSA P-384 marker\nelf_bytes = (\n    b\"\\x7fELF\\x02\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x02\\x00>\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"@\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x00\\x00\\x00\\x00@\\x008\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x01\\x00\\x00\\x00\\x05\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x0e\\x02\\x00\\x00\\x00\\x00\\x00\\x00\\x0e\\x02\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x00\\x00 \\x00\\x00\\x00\\x00\\x00\" + b\"\\x00\" * 200 + b\"P-384\\x00\" + b\"\\x00\" * 200\n)\n\nfd, tmp_bin = tempfile.mkstemp(suffix=\".bin\")\ntry:\n    os.write(fd, elf_bytes)\n    os.close(fd)\n    config = ScanConfig(\n        scan_parallelism=1,\n        timestamp_source=\"fixed\",\n        fixed_timestamp=\"2026-01-01T00:00:00Z\",\n    )\n    cbom_bytes = pqblocks_scan(tmp_bin, config)\n    doc = json.loads(cbom_bytes.decode(\"utf-8\"))\n    print(f\"CBOM spec={doc.get('specVersion')} components={len(doc.get('components', []))}\")\nfinally:\n    if os.path.exists(tmp_bin):\n        os.remove(tmp_bin)\n",
+   "quickstart_lang": "python",
+   "examples": [],
+   "docs": {
+    "README.md": "https://github.com/PQBlocks/binary-deadline-cbom/blob/main/README.md",
+    "AGENTS.md": "https://github.com/PQBlocks/binary-deadline-cbom/blob/main/AGENTS.md",
+    "SECURITY_NOTES.md": "https://github.com/PQBlocks/binary-deadline-cbom/blob/main/SECURITY_NOTES.md",
+    "TESTING.md": "https://github.com/PQBlocks/binary-deadline-cbom/blob/main/TESTING.md",
+    "BENCHMARKS.md": "https://github.com/PQBlocks/binary-deadline-cbom/blob/main/BENCHMARKS.md",
+    "EVIDENCE.md": "https://github.com/PQBlocks/binary-deadline-cbom/blob/main/EVIDENCE.md",
+    "VERIFICATION_REPORT.md": "https://github.com/PQBlocks/binary-deadline-cbom/blob/main/VERIFICATION_REPORT.md",
+    "USE_CASES.md": "https://github.com/PQBlocks/binary-deadline-cbom/blob/main/USE_CASES.md",
+    "CHANGELOG.md": "https://github.com/PQBlocks/binary-deadline-cbom/blob/main/CHANGELOG.md"
+   },
+   "sections": [
+    "Installation",
+    "Quickstart",
+    "Architecture",
+    "CLI Usage",
+    "Core API Surface",
+    "Documentation Index",
+    "Author & License"
    ],
    "verified": true
   },
@@ -984,6 +1133,86 @@
     "API Reference",
     "Benchmarks",
     "Security & Vulnerability Reporting",
+    "License"
+   ],
+   "verified": true
+  },
+  {
+   "package": "pqblocks-crypto-deprecation",
+   "import": "pqblocks_crypto_deprecation",
+   "import_npm": null,
+   "version": "0.1.0",
+   "repo": "PQBlocks/crypto-deprecation",
+   "url": "https://github.com/PQBlocks/crypto-deprecation",
+   "area": "Migration & readiness",
+   "kind": "pq",
+   "ecosystem": "python",
+   "summary": "Queryable cryptographic algorithm deprecation calendar for NIST SP 800-131A, NIST IR 8547, FIPS 203, and BSI TR-02102-1.",
+   "intro": [
+    "A deterministic, zero-dependency cryptographic algorithm deprecation calendar engine. Given an `(algorithm, jurisdiction, date)` tuple, `pqblocks-crypto-deprecation` returns the compliance status (`acceptable`, `deprecated`, or `disallowed`) under published **NIST** and **BSI** standards along with exact primary-source citations.",
+    "Part of the **PQBlocks** post-quantum readiness suite. Maintained by **Govind Dubey** ([@MrGovindDubey](https://github.com/MrGovindDubey)) and The PQBlocks Authors under the Apache-2.0 license.",
+    "**Scope Note**: This library performs static standards lookups only—it performs no cryptographic operations (no key generation, signing, encapsulation, or TLS parsing) and is not a FIPS 140-3 / CMVP validated cryptographic module."
+   ],
+   "keywords": [
+    "bsi",
+    "compliance",
+    "deprecation-calendar",
+    "fips-203",
+    "nist",
+    "post-quantum",
+    "pqc",
+    "sp800-131a"
+   ],
+   "topics": [
+    "pqblocks",
+    "python",
+    "pq-migration",
+    "post-quantum-cryptography",
+    "cnsa-2",
+    "nist-pqc"
+   ],
+   "python": ">=3.10",
+   "cli": [
+    "pqblocks-deprecation"
+   ],
+   "status": "Stable",
+   "on_pypi": null,
+   "on_npm": null,
+   "install": "pip install git+https://github.com/PQBlocks/crypto-deprecation",
+   "install_pip": "pip install git+https://github.com/PQBlocks/crypto-deprecation",
+   "install_npm": null,
+   "install_c": null,
+   "has_c_sdk": false,
+   "c_headers": [],
+   "c_libs": [],
+   "needs_liboqs": false,
+   "quickstart": "from pqblocks_crypto_deprecation import check_algorithm\n\n# Evaluate RSA-3072 before and after the NIST SP 800-131A / NIST IR 8547 transition boundary\ncurrent = check_algorithm(\"RSA-3072\", \"NIST\", \"2025-06-15\")\nfuture = check_algorithm(\"RSA-3072\", \"NIST\", \"2031-01-15\")\n\nprint(f\"{current.algorithm} @ {current.date}: {current.status} ({current.source_citation})\")\nprint(f\"{future.algorithm} @ {future.date}: {future.status} ({future.source_citation})\")\n",
+   "quickstart_lang": "python",
+   "examples": [
+    "basic_query.py",
+    "ci_gate.py"
+   ],
+   "docs": {
+    "README.md": "https://github.com/PQBlocks/crypto-deprecation/blob/main/README.md",
+    "AGENTS.md": "https://github.com/PQBlocks/crypto-deprecation/blob/main/AGENTS.md",
+    "SECURITY_NOTES.md": "https://github.com/PQBlocks/crypto-deprecation/blob/main/SECURITY_NOTES.md",
+    "TESTING.md": "https://github.com/PQBlocks/crypto-deprecation/blob/main/TESTING.md",
+    "BENCHMARKS.md": "https://github.com/PQBlocks/crypto-deprecation/blob/main/BENCHMARKS.md",
+    "EVIDENCE.md": "https://github.com/PQBlocks/crypto-deprecation/blob/main/EVIDENCE.md",
+    "VERIFICATION_REPORT.md": "https://github.com/PQBlocks/crypto-deprecation/blob/main/VERIFICATION_REPORT.md",
+    "USE_CASES.md": "https://github.com/PQBlocks/crypto-deprecation/blob/main/USE_CASES.md",
+    "CHANGELOG.md": "https://github.com/PQBlocks/crypto-deprecation/blob/main/CHANGELOG.md"
+   },
+   "sections": [
+    "Quickstart",
+    "Architecture & Lookup Pipeline",
+    "Key Features",
+    "Installation",
+    "Command-Line Interface (`pqblocks-deprecation`)",
+    "API Reference",
+    "Limitations",
+    "Security Notes & Verification",
+    "Author & Maintainers",
     "License"
    ],
    "verified": true
@@ -1876,6 +2105,82 @@
    "verified": true
   },
   {
+   "package": "pqblocks-aq-cbom-ccf",
+   "import": "@pqblocks/aq-cbom-ccf",
+   "import_npm": "@pqblocks/aq-cbom-ccf",
+   "version": "0.1.0",
+   "repo": "PQBlocks/aq-cbom-ccf",
+   "url": "https://github.com/PQBlocks/aq-cbom-ccf",
+   "area": "Conformance",
+   "kind": "pq",
+   "ecosystem": "npm",
+   "summary": "Validates Cryptographic Bills of Materials (CBOMs) against the Applied Quantum CBOM Profile and CCF Conformance Statement",
+   "intro": [
+    "Validates CycloneDX 1.6 Cryptographic Bills of Materials (CBOMs) against the **Applied Quantum CBOM Profile** and the **Cryptographic Concentration Framework (CCF) Conformance Statement** (`v1.0-rc-2026-09-09`) across conformance levels `L1`–`L6` and `all`.",
+    "`@pqblocks/aq-cbom-ccf` provides an offline, deterministic TypeScript/ESM library and CLI gate (`aq-cbom-ccf`) that outputs structured JSON reports and OASIS SARIF 2.1.0 logs for CI/CD pipelines.",
+    "**Disclaimer**: This package performs schema and conformance metadata validation only. It is not FIPS 140-3 certified and performs no cryptographic operations."
+   ],
+   "keywords": [
+    "cbom",
+    "ccf",
+    "compliance",
+    "cyclonedx",
+    "pqc",
+    "quantum",
+    "validation"
+   ],
+   "topics": [
+    "pqblocks",
+    "typescript",
+    "nodejs",
+    "pq-conformance",
+    "cbom",
+    "cyclonedx",
+    "post-quantum-cryptography"
+   ],
+   "python": null,
+   "cli": [
+    "aq-cbom-ccf"
+   ],
+   "status": "Stable",
+   "on_pypi": null,
+   "on_npm": null,
+   "install": "npm install git+https://github.com/PQBlocks/aq-cbom-ccf",
+   "install_pip": null,
+   "install_npm": "npm install git+https://github.com/PQBlocks/aq-cbom-ccf",
+   "install_c": null,
+   "has_c_sdk": false,
+   "c_headers": [],
+   "c_libs": [],
+   "needs_liboqs": false,
+   "quickstart": "import { validateCcbom } from '@pqblocks/aq-cbom-ccf';\n\nconst bom = {\n  bomFormat: 'CycloneDX',\n  specVersion: '1.6',\n  version: 1,\n  metadata: { component: { name: 'payments-api', version: '1.0.0' } },\n  components: [\n    {\n      type: 'library',\n      name: 'tls-kem-module',\n      version: '1.0.0',\n      properties: [\n        { name: 'appliedquantum:algorithm:kem', value: 'ML-KEM-768' },\n        { name: 'appliedquantum:algorithm:signature', value: 'ML-DSA-65' },\n        { name: 'appliedquantum:conc:evidenceTier', value: 'internal' },\n        { name: 'appliedquantum:conc:serviceRef', value: 'svc-payments-01' },\n        { name: 'appliedquantum:pki:trustAnchorRef', value: 'ta-root-ca' },\n        { name: 'appliedquantum:path:negotiatedOutcome', value: 'pqc' },\n        { name: 'appliedquantum:pqc:vulnerabilityStatus', value: 'not-known-quantum-vulnerable' }\n      ]\n    }\n  ]\n};\n\nconst report = validateCcbom(bom, { level: 'L1' });\nconsole.log(JSON.stringify({ valid: report.valid, status: report.status, exitCode: report.exitCode }));\nif (!report.valid) {\n  process.exit(report.exitCode);\n}\n",
+   "quickstart_lang": "javascript",
+   "examples": [
+    "quickstart.js"
+   ],
+   "docs": {
+    "README.md": "https://github.com/PQBlocks/aq-cbom-ccf/blob/main/README.md",
+    "AGENTS.md": "https://github.com/PQBlocks/aq-cbom-ccf/blob/main/AGENTS.md",
+    "SECURITY_NOTES.md": "https://github.com/PQBlocks/aq-cbom-ccf/blob/main/SECURITY_NOTES.md",
+    "TESTING.md": "https://github.com/PQBlocks/aq-cbom-ccf/blob/main/TESTING.md",
+    "BENCHMARKS.md": "https://github.com/PQBlocks/aq-cbom-ccf/blob/main/BENCHMARKS.md",
+    "EVIDENCE.md": "https://github.com/PQBlocks/aq-cbom-ccf/blob/main/EVIDENCE.md",
+    "VERIFICATION_REPORT.md": "https://github.com/PQBlocks/aq-cbom-ccf/blob/main/VERIFICATION_REPORT.md",
+    "USE_CASES.md": "https://github.com/PQBlocks/aq-cbom-ccf/blob/main/USE_CASES.md",
+    "CHANGELOG.md": "https://github.com/PQBlocks/aq-cbom-ccf/blob/main/CHANGELOG.md"
+   },
+   "sections": [
+    "Installation",
+    "Quickstart",
+    "Architecture & Validation Pipeline",
+    "CCF Conformance Levels",
+    "API Reference",
+    "Documentation Index",
+    "Author & License"
+   ],
+   "verified": true
+  },
+  {
    "package": "pqblocks-browser-pqc-verifier",
    "import": "@pqblocks/browser-pqc-verifier",
    "import_npm": "@pqblocks/browser-pqc-verifier",
@@ -1952,6 +2257,72 @@
     "Security Considerations",
     "Verification",
     "Part of PQBlocks"
+   ],
+   "verified": true
+  },
+  {
+   "package": "pqblocks-cbom-ccf",
+   "import": "pqblocks_cbom_ccf",
+   "import_npm": null,
+   "version": "0.1.0",
+   "repo": "PQBlocks/cbom-ccf",
+   "url": "https://github.com/PQBlocks/cbom-ccf",
+   "area": "Conformance",
+   "kind": "pq",
+   "ecosystem": "python",
+   "summary": "CycloneDX CBOM CCF conformance validator",
+   "intro": [
+    "CycloneDX Cryptographic Bill of Materials (CBOM) conformance validator for the **Applied Quantum CBOM Profile v1.0-RC** and **CCF CBOM Conformance Statement v1.0-RC** (`CCF-1`, `CCF-2`, and `CCF-3`).",
+    "**Scope Notice:** This package inspects CycloneDX JSON metadata and emits conformance reports. It does not implement cryptographic primitives (such as FIPS 203/204/205), does not perform certificate chain validation, and is not FIPS 140-3 or CMVP certified."
+   ],
+   "keywords": [],
+   "topics": [
+    "pqblocks",
+    "python",
+    "pq-conformance",
+    "cbom",
+    "cyclonedx",
+    "post-quantum-cryptography"
+   ],
+   "python": ">=3.10",
+   "cli": [
+    "pqblocks-cbom-ccf"
+   ],
+   "status": "Stable",
+   "on_pypi": null,
+   "on_npm": null,
+   "install": "pip install git+https://github.com/PQBlocks/cbom-ccf",
+   "install_pip": "pip install git+https://github.com/PQBlocks/cbom-ccf",
+   "install_npm": null,
+   "install_c": null,
+   "has_c_sdk": false,
+   "c_headers": [],
+   "c_libs": [],
+   "needs_liboqs": false,
+   "quickstart": "from pqblocks_cbom_ccf import validate_bom\n\nbom = {\n    \"bomFormat\": \"CycloneDX\",\n    \"specVersion\": \"1.6\",\n    \"components\": [{\n        \"type\": \"library\",\n        \"name\": \"pqc-tls\",\n        \"properties\": [\n            {\"name\": \"appliedquantum:pqc:vulnerabilityStatus\", \"value\": \"mitigated\"},\n            {\"name\": \"appliedquantum:conc:serviceRef\", \"value\": \"tls-gateway\"},\n            {\"name\": \"appliedquantum:conc:evidenceTier\", \"value\": \"tier-1\"},\n            {\"name\": \"pki:trustAnchorRef\", \"value\": \"root-ca-1\"},\n        ],\n    }],\n}\n\nresult = validate_bom(bom, level=\"CCF-1\")\nprint(result[\"conformanceClaim\"])\n",
+   "quickstart_lang": "python",
+   "examples": [
+    "example1_api.py",
+    "example2_qualifications.py"
+   ],
+   "docs": {
+    "README.md": "https://github.com/PQBlocks/cbom-ccf/blob/main/README.md",
+    "AGENTS.md": "https://github.com/PQBlocks/cbom-ccf/blob/main/AGENTS.md",
+    "SECURITY_NOTES.md": "https://github.com/PQBlocks/cbom-ccf/blob/main/SECURITY_NOTES.md",
+    "TESTING.md": "https://github.com/PQBlocks/cbom-ccf/blob/main/TESTING.md",
+    "BENCHMARKS.md": "https://github.com/PQBlocks/cbom-ccf/blob/main/BENCHMARKS.md",
+    "EVIDENCE.md": "https://github.com/PQBlocks/cbom-ccf/blob/main/EVIDENCE.md",
+    "VERIFICATION_REPORT.md": "https://github.com/PQBlocks/cbom-ccf/blob/main/VERIFICATION_REPORT.md",
+    "USE_CASES.md": "https://github.com/PQBlocks/cbom-ccf/blob/main/USE_CASES.md",
+    "CHANGELOG.md": "https://github.com/PQBlocks/cbom-ccf/blob/main/CHANGELOG.md"
+   },
+   "sections": [
+    "Quickstart",
+    "Architecture",
+    "API Reference",
+    "Runnable Examples",
+    "Documentation",
+    "Author & License"
    ],
    "verified": true
   },
