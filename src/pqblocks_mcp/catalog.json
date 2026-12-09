@@ -88,7 +88,8 @@
     "Limitations",
     "Security Notes",
     "Verification",
-    "Part of PQBlocks"
+    "Part of PQBlocks",
+    "Package Links"
    ],
    "verified": true
   },
@@ -169,7 +170,8 @@
     "Limitations",
     "Security notes",
     "Verification",
-    "Part of PQBlocks"
+    "Part of PQBlocks",
+    "Package Links"
    ],
    "verified": true
   },
@@ -289,10 +291,10 @@
     "pqblocks-hybrid-cert-validate"
    ],
    "status": "Stable",
-   "on_pypi": null,
+   "on_pypi": "0.1.0",
    "on_npm": null,
-   "install": "pip install git+https://github.com/PQBlocks/hybrid-cert-validator",
-   "install_pip": "pip install git+https://github.com/PQBlocks/hybrid-cert-validator",
+   "install": "pip install pqblocks-hybrid-cert-validator",
+   "install_pip": "pip install pqblocks-hybrid-cert-validator",
    "install_npm": null,
    "install_c": null,
    "has_c_sdk": false,
@@ -720,7 +722,8 @@
     "Limitations",
     "Security Notes",
     "Verification",
-    "Part of PQBlocks"
+    "Part of PQBlocks",
+    "Package Links"
    ],
    "verified": true
   },
@@ -772,7 +775,7 @@
    "c_headers": [],
    "c_libs": [],
    "needs_liboqs": false,
-   "quickstart": "import json\nimport os\nimport tempfile\nfrom pqblocks_binary_cbom import ScanConfig, pqblocks_scan\n\n# Minimal valid ELF64 binary embedding an ECDSA P-384 marker\nelf_bytes = (\n    b\"\\x7fELF\\x02\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x02\\x00>\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"@\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x00\\x00\\x00\\x00@\\x008\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x01\\x00\\x00\\x00\\x05\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x0e\\x02\\x00\\x00\\x00\\x00\\x00\\x00\\x0e\\x02\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x00\\x00 \\x00\\x00\\x00\\x00\\x00\" + b\"\\x00\" * 200 + b\"P-384\\x00\" + b\"\\x00\" * 200\n)\n\nfd, tmp_bin = tempfile.mkstemp(suffix=\".bin\")\ntry:\n    os.write(fd, elf_bytes)\n    os.close(fd)\n    config = ScanConfig(\n        scan_parallelism=1,\n        timestamp_source=\"fixed\",\n        fixed_timestamp=\"2026-01-01T00:00:00Z\",\n    )\n    cbom_bytes = pqblocks_scan(tmp_bin, config)\n    doc = json.loads(cbom_bytes.decode(\"utf-8\"))\n    print(f\"CBOM spec={doc.get('specVersion')} components={len(doc.get('components', []))}\")\nfinally:\n    if os.path.exists(tmp_bin):\n        os.remove(tmp_bin)\n",
+   "quickstart": "import json\nimport os\nimport tempfile\nfrom pqblocks_binary_cbom import ScanConfig, pqblocks_scan\n\n# Minimal valid ELF64 binary embedding an ECDSA P-384 marker\nelf_bytes = (\n    b\"\\x7fELF\\x02\\x01\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x02\\x00>\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"@\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x00\\x00\\x00\\x00@\\x008\\x00\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x01\\x00\\x00\\x00\\x05\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x0e\\x02\\x00\\x00\\x00\\x00\\x00\\x00\\x0e\\x02\\x00\\x00\\x00\\x00\\x00\\x00\"\n    b\"\\x00\\x00 \\x00\\x00\\x00\\x00\\x00\" + b\"\\x00\" * 200 + b\"P-384\\x00\" + b\"\\x00\" * 200\n)\n\nfd, tmp_bin = tempfile.mkstemp(suffix=\".bin\")\ntry:\n    os.write(fd, elf_bytes)\n    os.close(fd)\n    config = ScanConfig(\n        scan_parallelism=1,\n        timestamp_source=\"fixed\",\n        fixed_timestamp=\"2026-01-01T00:00:00Z\",\n    )\n    cbom_bytes = pqblocks_scan(tmp_bin, config)\n    doc = json.loads(cbom_bytes.decode(\"utf-8\"))\n    print(f\"CBOM format={doc.get('bomFormat', 'CycloneDX1.6')} version={doc.get('version', '1.6')} components={len(doc.get('components', []))}\")\nfinally:\n    if os.path.exists(tmp_bin):\n        os.remove(tmp_bin)\n",
    "quickstart_lang": "python",
    "examples": [],
    "docs": {
@@ -1017,7 +1020,7 @@
    "c_headers": [],
    "c_libs": [],
    "needs_liboqs": false,
-   "quickstart": "const {\n  scan,\n  scanToCbom,\n  scanTarget,\n  generateCbom,\n  verifyCbom,\n  compareCboms,\n  classify\n} = require('@pqblocks/cnsa2-cbom-auditor');\n\n// 1. Scan a directory of certificates\nasync function runAudit() {\n  const result = await scanToCbom('./golden-vectors', {\n    maxFiles: 1000,\n    failOn: 'disallowed'\n  });\n\n  console.log('Total Assets Found:', result.summary.total);\n  console.log('Compliant Assets:', result.summary.compliant);\n  console.log('Disallowed Assets:', result.summary.disallowed);\n\n  // 2. Access the CycloneDX 1.6 BOM object\n  const bom = result.bom;\n  console.log('CycloneDX BOM Format:', bom.bomFormat); // \"CycloneDX\"\n  console.log('Spec Version:', bom.specVersion);       // \"1.6\"\n\n  // 3. Verify the generated CBOM\n  const verification = verifyCbom(bom);\n  console.log('CBOM Valid against Schema:', verification.valid);\n\n  // 4. Classify an individual asset\n  const sampleAsset = result.assets[0];\n  const verdict = classify(sampleAsset);\n  console.log(`Asset ${sampleAsset.file}: status=${verdict.verdict}, reason=${verdict.reason}`);\n}\n\nrunAudit().catch(console.error);\n",
+   "quickstart": "import pkg from '@pqblocks/cnsa2-cbom-auditor';\n\nconst { generateCbom, verifyCbom, classify } = pkg;\n\n// 1. Classify a classical RSA-2048 key against NSA CNSA 2.0 / NIST IR 8547\nconst verdict = classify({\n  type: 'spki',\n  oid: '1.2.840.113549.1.1.1',\n  keyBytes: 256,\n});\n\n// 2. Construct and validate a CycloneDX 1.6 CBOM document\nconst bom = await generateCbom([], { timestamp: '2026-01-01T00:00:00Z' });\nconst check = verifyCbom(bom);\nconsole.log('RSA-2048:', verdict.verdict, '| CBOM:', bom.bomFormat, bom.specVersion, '| Valid:', check.valid);\n",
    "quickstart_lang": "javascript",
    "examples": [],
    "docs": {
@@ -1376,7 +1379,8 @@
     "Limitations",
     "Security notes",
     "Verification",
-    "Part of PQBlocks"
+    "Part of PQBlocks",
+    "Package Links"
    ],
    "verified": true
   },
@@ -1620,7 +1624,8 @@
     "Limitations",
     "Security notes",
     "Verification",
-    "Part of PQBlocks"
+    "Part of PQBlocks",
+    "Package Links"
    ],
    "verified": true
   },
@@ -1712,7 +1717,7 @@
    "summary": "Compact five-part wire format, with a serializer and structural parser, for hybrid ML-KEM-768 + X25519 JWE-style tokens; it performs no encryption itself.",
    "intro": [
     "A compact five-part wire format for hybrid post-quantum/classical (ML-KEM-768 + X25519) JWE-style tokens, plus a serializer and a structural parser (it does not validate `alg` or `enc` values). **It does not encrypt anything.**",
-    "Use it when you already produce the AEAD ciphertext and the hybrid KEM ciphertext yourself and need one deterministic, structurally validated token to carry them. To encrypt, decrypt or sign, you need a separate JOSE implementation. The PQBlocks one, `pqblocks-jose`, is not yet public.",
+    "Use it when you already produce the AEAD ciphertext and the hybrid KEM ciphertext yourself and need one deterministic, structurally validated token to carry them. To encrypt, decrypt or sign, use a full JOSE implementation such as [`pqblocks-jose`](https://pypi.org/project/pqblocks-jose/) ([`PQBlocks/hybrid-jose`](https://github.com/PQBlocks/hybrid-jose)).",
     "Standards used: base64url (RFC 4648 §5) and JSON (RFC 8259), with a layout modelled on JWE compact serialization (RFC 7516). The layout is **not** RFC 7516 compact serialization, and standard JOSE libraries cannot read it."
    ],
    "keywords": [
@@ -1777,7 +1782,8 @@
     "Limitations",
     "Security notes",
     "Verification",
-    "Part of PQBlocks"
+    "Part of PQBlocks",
+    "Package Links"
    ],
    "verified": true
   },
@@ -1819,10 +1825,10 @@
     "pqblocks-tlsfuzz"
    ],
    "status": "Stable",
-   "on_pypi": null,
+   "on_pypi": "0.2.0",
    "on_npm": null,
-   "install": "pip install git+https://github.com/PQBlocks/tls-hybrid-fuzzer",
-   "install_pip": "pip install git+https://github.com/PQBlocks/tls-hybrid-fuzzer",
+   "install": "pip install pqblocks-tls",
+   "install_pip": "pip install pqblocks-tls",
    "install_npm": null,
    "install_c": null,
    "has_c_sdk": false,
@@ -2016,7 +2022,8 @@
     "Limitations",
     "Security notes",
     "Verification",
-    "Part of PQBlocks"
+    "Part of PQBlocks",
+    "Package Links"
    ],
    "verified": true
   },
@@ -2474,7 +2481,8 @@
     "Limitations",
     "Security",
     "Verification",
-    "Part of PQBlocks"
+    "Part of PQBlocks",
+    "Package Links"
    ],
    "verified": true
   },
@@ -2789,7 +2797,8 @@
     "Limitations",
     "Security notes",
     "Verification",
-    "Part of PQBlocks"
+    "Part of PQBlocks",
+    "Package Links"
    ],
    "verified": true
   },
