@@ -49,12 +49,16 @@ pqblocks-mcp is listed on [Glama](https://glama.ai/mcp/servers/PQBlocks/pqblocks
 
 ### Tools
 
-| Tool | Input | Returns |
-|---|---|---|
-| `recommend_package` | `task_description` | Best package, why, install, import, executed quickstart, docs, alternatives |
-| `get_snippet` | `package` (full or short name), `framework` (optional) | Install, import, executed quickstart, example scripts, evidence documents, warnings |
-| `check_config` | `code_or_config` | Line-numbered findings: RSA, ECDSA, ECDH / NIST curves, DH, DSA, lone X25519 / Ed25519, MD5, SHA-1, 3DES, AES-128, with replacements and packages |
-| `list_packages` | `category` (optional area) | All packages with area, version, status, install line |
+All four tools are read-only, offline and idempotent: they read the bundled catalog, make no network calls and execute nothing.
+
+| Tool | Input | Use it when | Returns |
+|---|---|---|---|
+| `recommend_package` | `task_description` | You have a task and no package name yet | Best package, why, install, import, executed quickstart, docs, up to two alternatives; `recommended_package` is null when nothing matches |
+| `get_snippet` | `package` (full name, short name or repo name), `framework` (optional; only Python quickstarts exist) | You know the package and want its code | Install, import, executed quickstart, example scripts, evidence documents, warnings; an unknown package returns an error listing the valid names |
+| `check_config` | `code_or_config` (pasted text, up to 256,000 characters) | You want to scan a snippet or file for RSA, ECDSA, ECDH / NIST curves, DH, DSA, lone X25519 / Ed25519, MD5, SHA-1, 3DES, AES-128 | Line-numbered findings with replacements and packages; at most 200 findings, `findings_count` is the true total. An empty result is not a compliance or security verdict |
+| `list_packages` | `category` (optional area substring) | You want to browse or find exact package names | All packages with area, version, status, install line (one response, no pagination) |
+
+Results are also returned as `structuredContent` for `recommend_package`, `get_snippet` and `check_config`; their `outputSchema` is in `tools/list`.
 
 ### From Python
 

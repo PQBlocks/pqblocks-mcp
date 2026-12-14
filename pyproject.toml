@@ -41,7 +41,7 @@ dependencies = []
 
 [project.optional-dependencies]
 # the official SDK transport; v2 renamed FastMCP, so stay on v1 until the server is ported
-sdk = ["mcp>=1.2,<2"]
+sdk = ["mcp>=1.30,<2"]
 test = ["pytest"]
 
 [project.scripts]

@@ -15,27 +15,12 @@ import logging
 from typing import Dict, Any, Optional, List
 
 from . import catalog
+from .tool_defs import INSTRUCTIONS, TOOLS
 
 # stdout carries the protocol; logs go to stderr
 logger = logging.getLogger("pqblocks-mcp")
 VERSION = "0.1.0"
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")   # newest first
-DESCRIPTIONS = {
-    "recommend_package": "Pick the PQBlocks package for a task described in plain words (e.g. 'sign JWTs with "
-                         "ML-DSA', 'find RSA in my repo', 'solve a QUBO'). Returns the package, why, its install "
-                         "line, a quickstart verified to run, docs links and alternatives.",
-    "get_snippet": "Install line, import name and the README quickstart for one PQBlocks package. Every quickstart "
-                   "was executed against the package source when the catalog was built; use it as-is rather than "
-                   "guessing an API.",
-    "check_config": "Scan pasted code or config for quantum-vulnerable public-key algorithms (RSA, ECDSA, ECDH, "
-                    "DH, DSA, lone X25519/Ed25519) and classically weak ones (MD5, SHA-1, 3DES, AES-128); returns "
-                    "line-numbered findings, replacements and matching packages.",
-    "list_packages": "List every PQBlocks package with area, status, version and the install line that works "
-                     "today. Optional category filter: 'PQ cryptography', 'Migration & readiness', "
-                     "'Interoperability', 'Conformance', 'Quantum-inspired'.",
-}
-
-
 def recommend_package(task_description: str) -> Dict[str, Any]:
     """Recommend the optimal PQBlocks library for a specific post-quantum or optimization task."""
     return catalog.recommend(task_description)
@@ -59,28 +44,41 @@ def list_packages(category: Optional[str] = None) -> List[Dict[str, Any]]:
 # Try initializing FastMCP if available
 _fastmcp_app = None
 try:
-    from mcp.server.fastmcp import FastMCP
-    _fastmcp_app = FastMCP("pqblocks-mcp")
+    from typing import Annotated
 
-    @_fastmcp_app.tool(name='recommend_package', description=DESCRIPTIONS['recommend_package'])
-    def _recommend_package(task_description: str) -> str:
-        """Recommend the right PQBlocks package for a crypto or optimization task."""
+    from mcp.server.fastmcp import FastMCP
+    from mcp.types import ToolAnnotations
+    from pydantic import Field
+
+    _fastmcp_app = FastMCP("pqblocks-mcp", instructions=INSTRUCTIONS)
+    _BY_NAME = {t["name"]: t for t in TOOLS}
+
+    def _register(name: str, run):
+        """Register one tool with the same title, description, hints and parameter docs as the stdio path."""
+        tool = _BY_NAME[name]
+        return _fastmcp_app.tool(name=name, title=tool["title"], description=tool["description"],
+                                 annotations=ToolAnnotations(**tool["annotations"]), structured_output=False)(run)
+
+    def _doc(tool: str, param: str):
+        prop = _BY_NAME[tool]["inputSchema"]["properties"][param]
+        return Field(description=prop["description"], examples=prop["examples"])
+
+    def _recommend_package(task_description: Annotated[str, _doc("recommend_package", "task_description")]) -> str:
         return json.dumps(recommend_package(task_description), indent=2)
 
-    @_fastmcp_app.tool(name='get_snippet', description=DESCRIPTIONS['get_snippet'])
-    def _get_snippet(package: str, framework: str = "python") -> str:
-        """Get tested, copy-paste code snippets for a PQBlocks package."""
+    def _get_snippet(package: Annotated[str, _doc("get_snippet", "package")],
+                     framework: Annotated[str, _doc("get_snippet", "framework")] = "python") -> str:
         return json.dumps(get_snippet(package, framework), indent=2)
 
-    @_fastmcp_app.tool(name='check_config', description=DESCRIPTIONS['check_config'])
-    def _check_config(code_or_config: str) -> str:
-        """Check code or config for classical-only crypto algorithms requiring migration."""
+    def _check_config(code_or_config: Annotated[str, _doc("check_config", "code_or_config")]) -> str:
         return json.dumps(check_config(code_or_config), indent=2)
 
-    @_fastmcp_app.tool(name='list_packages', description=DESCRIPTIONS['list_packages'])
-    def _list_packages(category: Optional[str] = None) -> str:
-        """List PQBlocks packages by transition category (PQ cryptography, Migration & readiness, Interoperability, Conformance, Quantum-inspired)."""
+    def _list_packages(category: Annotated[Optional[str], _doc("list_packages", "category")] = None) -> str:
         return json.dumps(list_packages(category), indent=2)
+
+    for _name, _run in (("recommend_package", _recommend_package), ("get_snippet", _get_snippet),
+                        ("check_config", _check_config), ("list_packages", _list_packages)):
+        _register(_name, _run)
 
 except ImportError:
     pass
@@ -121,7 +119,8 @@ def _dispatch(req: Dict[str, Any], tools: List[Dict[str, Any]]) -> Dict[str, Any
         return {"jsonrpc": "2.0", "id": req_id, "result": {
             "protocolVersion": asked if asked in PROTOCOLS else PROTOCOLS[0],
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "pqblocks-mcp", "version": VERSION}}}
+            "serverInfo": {"name": "pqblocks-mcp", "version": VERSION},
+            "instructions": INSTRUCTIONS}}
     if method == "tools/list":
         return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": tools}}
     if method == "tools/call":
@@ -132,9 +131,11 @@ def _dispatch(req: Dict[str, Any], tools: List[Dict[str, Any]]) -> Dict[str, Any
             res = _call_tool(params.get("name"), args)
         except ValueError as exc:
             return _error(req_id, _ERR_PARAMS, str(exc))
-        return {"jsonrpc": "2.0", "id": req_id, "result": {
-            "content": [{"type": "text", "text": json.dumps(res, indent=2)}],
-            "isError": isinstance(res, dict) and "error" in res}}
+        result = {"content": [{"type": "text", "text": json.dumps(res, indent=2)}],
+                  "isError": isinstance(res, dict) and "error" in res}
+        if isinstance(res, dict) and any(t["name"] == params.get("name") and "outputSchema" in t for t in tools):
+            result["structuredContent"] = res
+        return {"jsonrpc": "2.0", "id": req_id, "result": result}
     if method == "ping":
         return {"jsonrpc": "2.0", "id": req_id, "result": {}}
     return _error(req_id, _ERR_METHOD, "Method not found")
@@ -180,49 +181,7 @@ def _serve_stdio(tools: List[Dict[str, Any]]) -> None:
 def run_stdio_jsonrpc():
     """Fallback zero-dependency JSON-RPC stdio protocol handler."""
     logger.info("Running PQBlocks MCP server in stdio JSON-RPC mode")
-    tools = [
-        {
-            "name": "recommend_package",
-            "description": DESCRIPTIONS["recommend_package"],
-            "inputSchema": {
-                "type": "object",
-                "properties": {"task_description": {"type": "string"}},
-                "required": ["task_description"]
-            }
-        },
-        {
-            "name": "get_snippet",
-            "description": DESCRIPTIONS["get_snippet"],
-            "inputSchema": {
-                "type": "object",
-                "properties": {
-                    "package": {"type": "string"},
-                    "framework": {"type": "string", "default": "python"}
-                },
-                "required": ["package"]
-            }
-        },
-        {
-            "name": "check_config",
-            "description": DESCRIPTIONS["check_config"],
-            "inputSchema": {
-                "type": "object",
-                "properties": {"code_or_config": {"type": "string"}},
-                "required": ["code_or_config"]
-            }
-        },
-        {
-            "name": "list_packages",
-            "description": DESCRIPTIONS["list_packages"],
-            "inputSchema": {
-                "type": "object",
-                "properties": {"category": {"type": "string"}},
-                "required": []
-            }
-        }
-    ]
-
-    _serve_stdio(tools)
+    _serve_stdio(TOOLS)
 
 
 def main():

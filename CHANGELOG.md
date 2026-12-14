@@ -5,6 +5,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- The `sdk` extra now requires `mcp>=1.30,<2`, the version the SDK transport is tested with.
+
 ### Fixed
 - The built-in stdio server (the `--stdio-fallback` loop) no longer exits on malformed input (non-object JSON, bad UTF-8, deeply nested JSON, wrong
   `params` types). It answers with JSON-RPC errors -32700, -32600 and -32602 and keeps serving. Lines over 1 MB
@@ -18,6 +21,11 @@ All notable changes to this project are documented here. The format follows
 - `NOTICE` named the wrong project.
 
 ### Added
+- Tool definitions an agent can pick from: a title, a description that says when to use the tool and when to use a
+  sibling instead, a description and examples for every parameter, read-only annotations, and an `outputSchema`
+  with `structuredContent` for `recommend_package`, `get_snippet` and `check_config`. The stdio and SDK transports
+  share one definition (`tool_defs.py`) and a test checks that every returned field is declared.
+- Server `instructions` in the `initialize` result, and a `glama.json` naming the maintainer.
 - Tests for hostile input, argument validation and the install-line allowlist; Python 3.14 in the CI matrix.
 
 ### Changed
