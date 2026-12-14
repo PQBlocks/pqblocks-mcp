@@ -5,6 +5,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- The built-in stdio server (the `--stdio-fallback` loop) no longer exits on malformed input (non-object JSON, bad UTF-8, deeply nested JSON, wrong
+  `params` types). It answers with JSON-RPC errors -32700, -32600 and -32602 and keeps serving. Lines over 1 MB
+  are refused.
+- `check_config` no longer returns `compliant`, which read as a pass. It returns `no_known_patterns_found`
+  and says an empty result is not a verdict. Input over 256,000 characters is refused and at most 200 findings
+  are returned, with `truncated` set when there are more.
+- `check_config` now recognises `RS256`/`PS256`, `genrsa`, `EdDSA`, `AES_128` and `sha_1`, and no longer flags
+  X25519 or Ed25519 written as a hybrid, with ML-KEM, Kyber, ML-DSA or Dilithium right next to it.
+- Logging is configured when the server starts, not when the module is imported.
+- `NOTICE` named the wrong project.
+
+### Added
+- Tests for hostile input, argument validation and the install-line allowlist; Python 3.14 in the CI matrix.
+
 ### Changed
 - The package catalog is generated from the package repositories and synced from
   https://pqblocks.github.io/catalog.json on a schedule, so new packages appear automatically. Every quickstart is executed against its package before it is

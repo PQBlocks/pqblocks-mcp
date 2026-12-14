@@ -164,7 +164,7 @@ def snippet(package_name: str, framework: Optional[str] = None) -> Dict[str, Any
 # classical public-key algorithms a cryptographically relevant quantum computer breaks (Shor),
 # each mapped to what replaces it and the PQBlocks packages that help
 _CLASSICAL = [
-    (r"\bRSA(?:[-_ ]?(?:OAEP|PSS|PKCS1))?(?:[-_ ]?\d{3,4})?\b", "RSA",
+    (r"\bRSA(?:[-_ ]?(?:OAEP|PSS|PKCS1))?(?:[-_ ]?\d{3,4})?\b|\b(?-i:(?:RS|PS)(?:256|384|512))\b|\bgenrsa\b", "RSA",
      "ML-KEM (FIPS 203) for key establishment, ML-DSA (FIPS 204) for signatures, ideally in hybrid mode",
      ["pqblocks-primitives", "pqblocks-core", "pqblocks-jose"]),
     (r"\bE(?:C)?DSA\b|\bES(?:256|384|512)\b", "ECDSA",
@@ -179,38 +179,64 @@ _CLASSICAL = [
     (r"\bX25519\b(?![-_ ]?ML[-_]?KEM)", "X25519 (alone)",
      "pair it with ML-KEM-768 (X25519MLKEM768) so the session survives a quantum attacker",
      ["pqblocks-core", "pqblocks-tls-interop"]),
-    (r"\bEd(?:25519|448)\b", "Ed25519 / Ed448 (alone)",
+    (r"\bEd(?:25519|448|DSA)\b", "Ed25519 / Ed448 (alone)",
      "a composite with ML-DSA-65 during transition", ["pqblocks-core"]),
 ]
 _WEAK = [
     (r"\bMD5\b", "MD5", "broken classically; use SHA-256 or SHA-3"),
-    (r"\bSHA-?1\b", "SHA-1", "broken classically; use SHA-256 or SHA-3"),
+    (r"(?<![A-Za-z0-9])SHA[-_]?1(?![0-9])", "SHA-1", "broken classically; use SHA-256 or SHA-3"),
     (r"\b(?:3DES|DES-EDE3?|TripleDES)\b", "3DES", "deprecated; use AES-256-GCM"),
-    (r"\bAES-?128\b", "AES-128", "Grover halves effective strength; CNSA 2.0 requires AES-256"),
+    (r"(?<![A-Za-z0-9])AES[-_]?128(?![0-9])", "AES-128", "Grover halves effective strength; CNSA 2.0 requires AES-256"),
 ]
+
+
+_MAX_INPUT_CHARS = 256_000     # a source file, not a repository: bigger input is refused
+_MAX_FINDINGS = 200
+# X25519 / Ed25519 are fine when written as a hybrid: the matching PQ name sits right next to them
+# (ML-KEM-768+X25519, X25519MLKEM768, Ed25519+ML-DSA-65), not merely somewhere on the same line
+_PQ_NAME = {"X25519 (alone)": r"(?:ML[-_]?KEM|Kyber)", "Ed25519 / Ed448 (alone)": r"(?:ML[-_]?DSA|Dilithium)"}
+_PQ_BEFORE = {k: re.compile(v + r"[-_ ]?\d{0,4}[-_ +/]*$", re.I) for k, v in _PQ_NAME.items()}
+_PQ_AFTER = {k: re.compile(r"^[-_ +/]*" + v, re.I) for k, v in _PQ_NAME.items()}
+
+
+def _is_hybrid(label: str, line: str, m: "re.Match[str]") -> bool:
+    return label in _PQ_NAME and bool(_PQ_BEFORE[label].search(line[:m.start()])
+                                      or _PQ_AFTER[label].search(line[m.end():]))
 
 
 def check_configuration(code_or_config: str) -> Dict[str, Any]:
     """Flag quantum-vulnerable and weak algorithms named in code or config, line by line."""
-    findings = []
+    if len(code_or_config) > _MAX_INPUT_CHARS:
+        return {"error": "Input is %d characters; the limit is %d. For a whole repository run pqblocks-scan "
+                         "(CBOM + SARIF) instead of pasting it." % (len(code_or_config), _MAX_INPUT_CHARS),
+                "findings_count": 0, "findings": []}
+    findings, total = [], 0
     for n, line in enumerate(code_or_config.splitlines(), 1):
         for rx, label, fix, pkgs in _CLASSICAL:
             for m in re.finditer(rx, line, re.I):
-                findings.append({"line": n, "match": m.group(0), "algorithm": label, "severity": "high",
-                                 "why": "broken by a cryptographically relevant quantum computer (Shor)",
-                                 "replace_with": fix, "packages": pkgs})
+                if _is_hybrid(label, line, m):
+                    continue
+                total += 1
+                if total <= _MAX_FINDINGS:
+                    findings.append({"line": n, "match": m.group(0), "algorithm": label, "severity": "high",
+                                     "why": "broken by a cryptographically relevant quantum computer (Shor)",
+                                     "replace_with": fix, "packages": pkgs})
         for rx, label, fix in _WEAK:
             for m in re.finditer(rx, line, re.I):
-                findings.append({"line": n, "match": m.group(0), "algorithm": label, "severity": "medium",
-                                 "why": fix, "replace_with": fix, "packages": []})
+                total += 1
+                if total <= _MAX_FINDINGS:
+                    findings.append({"line": n, "match": m.group(0), "algorithm": label, "severity": "medium",
+                                     "why": fix, "replace_with": fix, "packages": []})
     return {
-        "compliant": not findings,
-        "findings_count": len(findings),
+        "no_known_patterns_found": total == 0,
+        "findings_count": total,
+        "truncated": total > len(findings),
         "findings": findings,
         "next_step": ("For a whole repository, run pqblocks-scan (CBOM + SARIF) or pqblocks-lint "
                       "(Python data-flow) instead of pasting snippets." if findings else ""),
-        "limits": "Pattern match on algorithm names only; it cannot see algorithms chosen at runtime "
-                  "or hidden behind library defaults.",
+        "limits": "Pattern match on algorithm names only. An empty result is not a compliance or security "
+                  "verdict: it cannot see algorithms chosen at runtime or hidden behind library defaults, "
+                  "and it does not cover every algorithm (for example RC4, DES or TLS 1.0).",
     }
 
 

@@ -39,6 +39,12 @@ flowchart LR
 
 The server has **no runtime dependencies**: it speaks MCP over stdio with its own small JSON-RPC implementation. Install the `sdk` extra (`pqblocks-mcp[sdk]`) to use the official MCP Python SDK transport instead.
 
+## Try it on Glama
+
+pqblocks-mcp is listed on [Glama](https://glama.ai/mcp/servers/PQBlocks/pqblocks-mcp). There you can browse the server's tools and check its quality score, and test it online with [MCP Inspector](https://glama.ai/mcp/inspector).
+
+<a href="https://glama.ai/mcp/servers/PQBlocks/pqblocks-mcp"><img width="380" height="200" src="https://glama.ai/mcp/servers/PQBlocks/pqblocks-mcp/badges/card.svg" alt="pqblocks-mcp MCP server" /></a>
+
 ## Usage
 
 ### Tools
@@ -80,7 +86,7 @@ for f in check_config('key = rsa.generate_private_key(key_size=2048)')["findings
 
 ## Verification
 
-- `tests/test_server.py` checks that every catalog entry is verified and parses, that 22 realistic tasks route to the right package, that a package is never recommended for something its README says it does not do, that the config checker has no false positives on hybrid names, and the full stdio protocol (initialize, notifications, tools/list, tools/call, errors, ping).
+- `tests/test_server.py` checks that every catalog entry is verified and parses, that 23 realistic tasks route to the right package, that a package is never recommended for something its README says it does not do, that the config checker has no false positives on hybrid names, and the full stdio protocol (initialize, notifications, tools/list, tools/call, errors, ping).
 - The catalog is built in the [`pqblocks.github.io`](https://github.com/PQBlocks/pqblocks.github.io) repository, which runs every quickstart, and synced here every six hours by `.github/workflows/sync-catalog.yml` after the tests pass. New packages appear without a code change.
 
 ```bash

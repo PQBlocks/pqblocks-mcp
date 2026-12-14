@@ -87,7 +87,7 @@ def test_check_config_flags_quantum_vulnerable_and_weak():
 def test_check_config_no_false_positives():
     clean = 'group = "X25519MLKEM768"\nUNIVERSAL_TRANSACTIONS = 1\nkem = "ML-KEM-768"\nsig = "ML-DSA-65"\n'
     res = check_config(clean)
-    assert res["compliant"], res["findings"]
+    assert res["no_known_patterns_found"], res["findings"]
 
 
 def test_list_packages_filter():

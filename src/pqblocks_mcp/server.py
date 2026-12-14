@@ -17,7 +17,6 @@ from typing import Dict, Any, Optional, List
 from . import catalog
 
 # stdout carries the protocol; logs go to stderr
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", stream=sys.stderr)
 logger = logging.getLogger("pqblocks-mcp")
 VERSION = "0.1.0"
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")   # newest first
@@ -43,7 +42,7 @@ def recommend_package(task_description: str) -> Dict[str, Any]:
 
 
 def get_snippet(package: str, framework: Optional[str] = "python") -> Dict[str, Any]:
-    """Provide production-ready, runnable code snippets for a specified PQBlocks package."""
+    """Provide runnable code snippets for a specified PQBlocks package."""
     return catalog.snippet(package, framework)
 
 
@@ -85,6 +84,97 @@ try:
 
 except ImportError:
     pass
+
+
+MAX_LINE_BYTES = 1_000_000          # one JSON-RPC message; larger lines are refused, not buffered
+_ERR_PARSE, _ERR_REQUEST, _ERR_METHOD, _ERR_PARAMS, _ERR_INTERNAL = -32700, -32600, -32601, -32602, -32603
+
+
+def _error(req_id: Any, code: int, message: str) -> Dict[str, Any]:
+    return {"jsonrpc": "2.0", "id": req_id, "error": {"code": code, "message": message}}
+
+
+def _call_tool(name: Any, args: Dict[str, Any]) -> Dict[str, Any]:
+    """Run one tool; raise ValueError on a bad argument type (reported as invalid params)."""
+    def text(key: str, default: Optional[str] = "") -> Optional[str]:
+        val = args.get(key, default)
+        if not isinstance(val, str) and not (val is None and default is None):
+            raise ValueError("%s must be a string" % key)
+        return val
+    if name == "recommend_package":
+        return recommend_package(text("task_description"))
+    if name == "get_snippet":
+        return get_snippet(text("package"), text("framework", None))
+    if name == "check_config":
+        return check_config(text("code_or_config"))
+    if name == "list_packages":
+        return list_packages(text("category", None))
+    return {"error": "Unknown tool: %s" % name}
+
+
+def _dispatch(req: Dict[str, Any], tools: List[Dict[str, Any]]) -> Dict[str, Any]:
+    req_id, method, params = req["id"], req.get("method"), req.get("params") or {}
+    if not isinstance(params, dict):
+        return _error(req_id, _ERR_PARAMS, "params must be an object")
+    if method == "initialize":
+        asked = params.get("protocolVersion")
+        return {"jsonrpc": "2.0", "id": req_id, "result": {
+            "protocolVersion": asked if asked in PROTOCOLS else PROTOCOLS[0],
+            "capabilities": {"tools": {}},
+            "serverInfo": {"name": "pqblocks-mcp", "version": VERSION}}}
+    if method == "tools/list":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": tools}}
+    if method == "tools/call":
+        args = params.get("arguments", {})
+        if not isinstance(args, dict):
+            return _error(req_id, _ERR_PARAMS, "arguments must be an object")
+        try:
+            res = _call_tool(params.get("name"), args)
+        except ValueError as exc:
+            return _error(req_id, _ERR_PARAMS, str(exc))
+        return {"jsonrpc": "2.0", "id": req_id, "result": {
+            "content": [{"type": "text", "text": json.dumps(res, indent=2)}],
+            "isError": isinstance(res, dict) and "error" in res}}
+    if method == "ping":
+        return {"jsonrpc": "2.0", "id": req_id, "result": {}}
+    return _error(req_id, _ERR_METHOD, "Method not found")
+
+
+def _respond(raw: bytes, tools: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """One input line in, one reply (or None for blank lines and notifications). Never raises."""
+    line = raw.decode("utf-8", errors="replace").strip()
+    if not line:
+        return None
+    try:
+        req = json.loads(line)
+    except (ValueError, RecursionError):
+        return _error(None, _ERR_PARSE, "Parse error")
+    if not isinstance(req, dict) or "id" in req and not isinstance(req["id"], (str, int)):
+        return _error(None, _ERR_REQUEST, "Invalid request")
+    if "id" not in req:                      # a notification: never answered
+        return None
+    try:
+        return _dispatch(req, tools)
+    except Exception:                        # a bug in one call must not take the server down
+        logger.exception("internal error handling %r", req.get("method"))
+        return _error(req["id"], _ERR_INTERNAL, "Internal error")
+
+
+def _serve_stdio(tools: List[Dict[str, Any]]) -> None:
+    stdin = sys.stdin.buffer
+    while True:
+        raw = stdin.readline(MAX_LINE_BYTES + 1)
+        if not raw:
+            return
+        if len(raw) > MAX_LINE_BYTES and not raw.endswith(b"\n"):
+            while raw and not raw.endswith(b"\n"):      # drop the rest of the oversized line
+                raw = stdin.readline(MAX_LINE_BYTES)
+            resp: Optional[Dict[str, Any]] = _error(None, _ERR_REQUEST, "Request too large")
+        else:
+            resp = _respond(raw, tools)
+        if resp is not None:
+            sys.stdout.write(json.dumps(resp) + "\n")
+            sys.stdout.flush()
 
 
 def run_stdio_jsonrpc():
@@ -132,80 +222,11 @@ def run_stdio_jsonrpc():
         }
     ]
 
-    for line in sys.stdin:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            req = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-
-        req_id = req.get("id")
-        method = req.get("method")
-        params = req.get("params") or {}
-        if "id" not in req:          # a notification: never answered
-            continue
-
-        if method == "initialize":
-            resp = {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "result": {
-                    "protocolVersion": params.get("protocolVersion") if params.get("protocolVersion") in PROTOCOLS else PROTOCOLS[0],
-                    "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "pqblocks-mcp", "version": VERSION}
-                }
-            }
-        elif method == "tools/list":
-            resp = {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "result": {"tools": tools}
-            }
-        elif method == "tools/call":
-            tool_name = params.get("name")
-            args = params.get("arguments", {})
-            try:
-                if tool_name == "recommend_package":
-                    res = recommend_package(args.get("task_description", ""))
-                elif tool_name == "get_snippet":
-                    res = get_snippet(args.get("package", ""), args.get("framework", "python"))
-                elif tool_name == "check_config":
-                    res = check_config(args.get("code_or_config", ""))
-                elif tool_name == "list_packages":
-                    res = list_packages(args.get("category"))
-                else:
-                    res = {"error": f"Unknown tool: {tool_name}"}
-
-                resp = {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "result": {
-                        "content": [{"type": "text", "text": json.dumps(res, indent=2)}],
-                        "isError": "error" in res,
-                    }
-                }
-            except Exception as e:
-                resp = {
-                    "jsonrpc": "2.0",
-                    "id": req_id,
-                    "error": {"code": -32000, "message": str(e)}
-                }
-        elif method == "ping":
-            resp = {"jsonrpc": "2.0", "id": req_id, "result": {}}
-        else:
-            resp = {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "error": {"code": -32601, "message": f"Method {method} not found"}
-            }
-
-        sys.stdout.write(json.dumps(resp) + "\n")
-        sys.stdout.flush()
+    _serve_stdio(tools)
 
 
 def main():
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", stream=sys.stderr)
     if _fastmcp_app is not None and "--stdio-fallback" not in sys.argv:
         _fastmcp_app.run()
     else:
