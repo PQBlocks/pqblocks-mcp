@@ -14,7 +14,10 @@ claude mcp add pqblocks -- uvx --from git+https://github.com/PQBlocks/pqblocks-m
 ![Licence](https://img.shields.io/badge/licence-Apache--2.0-334155?style=flat-square)
 [![M8ven Score](https://m8ven.ai/badge/mcp/pqblocks-pqblocks-mcp-vqbf6x?v=79aca79d6dff4989a5d9d0ae38c48430)](https://m8ven.ai/mcp/pqblocks-pqblocks-mcp-vqbf6x?s=readme)
 [![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-0e7490?style=flat-square)](https://pqblocks.github.io/ai/mcp/)
+[![Glama score](https://glama.ai/mcp/servers/PQBlocks/pqblocks-mcp/badges/score.svg)](https://glama.ai/mcp/servers/PQBlocks/pqblocks-mcp)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/pqblocks/pqblocks-mcp)
+[![TensorBlock MCP index](https://img.shields.io/badge/TensorBlock-MCP%20index-111827?style=flat-square)](https://www.tensorblock.co/mcp/servers/github-pqblocks-pqblocks-mcp-359610b6)
+[![All listings](https://img.shields.io/badge/all%20listings-pqblocks.github.io%2Ffind--us-a78bfa?style=flat-square)](https://pqblocks.github.io/find-us/)
 
 ## Why PQBlocks MCP
 
