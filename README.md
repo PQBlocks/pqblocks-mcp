@@ -1,5 +1,7 @@
 # pqblocks-mcp
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-pqblocks-pqblocks-mcp-359610b6/badge.svg)](https://www.tensorblock.co/mcp/servers/github-pqblocks-pqblocks-mcp-359610b6)
+
 An MCP server that tells AI coding agents which PQBlocks package to use, with install lines and quickstarts verified to run.
 Use it in Claude Code, Claude Desktop, Cursor, VS Code or any Model Context Protocol client when you add or migrate post-quantum cryptography, audit code for RSA and ECC, or pick a quantum-inspired solver.
 Implements the Model Context Protocol over stdio (protocol versions 2024-11-05, 2025-03-26 and 2025-06-18).
