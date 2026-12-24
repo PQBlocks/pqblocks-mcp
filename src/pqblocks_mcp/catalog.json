@@ -1,6 +1,6 @@
 {
  "org": "PQBlocks",
- "site": "https://pqblocks.org",
+ "site": "https://docs.pqblocks.org",
  "packages": [
   {
    "package": "pqblocks-core",
