@@ -496,6 +496,71 @@
    "verified_on": "2026-12-27"
   },
   {
+   "package": "pqblocks-post-quantum-verify",
+   "import": "@pqblocks/post-quantum-verify",
+   "import_npm": "@pqblocks/post-quantum-verify",
+   "version": "0.1.0",
+   "repo": "PQBlocks/post-quantum-verify",
+   "url": "https://github.com/PQBlocks/post-quantum-verify",
+   "area": "PQ cryptography",
+   "kind": "pq",
+   "ecosystem": "npm",
+   "summary": "Verify ML-DSA signatures and dual-signed DSSE artifacts with pinned public keys.",
+   "intro": [
+    "Check a detached ML-DSA signature or require **both Ed25519 and ML-DSA** before accepting a release. The caller pins the keys and the expected payload type. A missing second signature fails even when the first one is valid.",
+    "ES modules with TypeScript declarations. The default entry uses WebCrypto with zero runtime dependencies. The optional portable entry uses Noble for ML-DSA. Neither entry makes network requests."
+   ],
+   "keywords": [
+    "dsse",
+    "ed25519",
+    "ml-dsa",
+    "post-quantum",
+    "supply-chain",
+    "webcrypto"
+   ],
+   "topics": [
+    "dsse",
+    "ed25519",
+    "ml-dsa",
+    "post-quantum-cryptography",
+    "webcrypto",
+    "javascript",
+    "pq-crypto",
+    "pqblocks",
+    "typescript"
+   ],
+   "python": null,
+   "cli": [],
+   "status": "Quickstart passed",
+   "on_pypi": null,
+   "on_npm": "0.1.0",
+   "install": "npm install @pqblocks/post-quantum-verify",
+   "install_pip": null,
+   "install_npm": "npm install @pqblocks/post-quantum-verify",
+   "install_c": null,
+   "has_c_sdk": false,
+   "c_headers": [],
+   "c_libs": [],
+   "needs_liboqs": false,
+   "quickstart": "import { verifyArtifact } from '@pqblocks/post-quantum-verify';\n\nexport async function acceptRelease(download, signatures, trustedKeys) {\n  // Keep the exact bytes being verified private until acceptance.\n  const payload = new Uint8Array(download);\n  const ok = await verifyArtifact({\n    algorithm: 'ML-DSA-65',\n    publicKey: trustedKeys.mlDsa,\n    ed25519PublicKey: trustedKeys.ed25519,\n    payloadType: 'application/vnd.example.release.v1',\n    payload,\n    signatures\n  });\n  if (!ok) throw new Error('Release verification failed');\n  return payload;\n}\n",
+   "quickstart_lang": "javascript",
+   "examples": [
+    "release.js"
+   ],
+   "docs": {
+    "README.md": "https://github.com/PQBlocks/post-quantum-verify/blob/main/README.md",
+    "BENCHMARKS.md": "https://github.com/PQBlocks/post-quantum-verify/blob/main/BENCHMARKS.md"
+   },
+   "sections": [
+    "Install",
+    "Check a release",
+    "Check a raw signature",
+    "Evidence and development"
+   ],
+   "verified": true,
+   "verified_on": "2026-12-27"
+  },
+  {
    "package": "pqblocks-primitives",
    "import": "pqblocks_primitives",
    "import_npm": null,
