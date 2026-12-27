@@ -542,21 +542,32 @@
    "c_headers": [],
    "c_libs": [],
    "needs_liboqs": false,
-   "quickstart": "import { verifyArtifact } from '@pqblocks/post-quantum-verify';\n\nexport async function acceptRelease(download, signatures, trustedKeys) {\n  // Keep the exact bytes being verified private until acceptance.\n  const payload = new Uint8Array(download);\n  const ok = await verifyArtifact({\n    algorithm: 'ML-DSA-65',\n    publicKey: trustedKeys.mlDsa,\n    ed25519PublicKey: trustedKeys.ed25519,\n    payloadType: 'application/vnd.example.release.v1',\n    payload,\n    signatures\n  });\n  if (!ok) throw new Error('Release verification failed');\n  return payload;\n}\n",
+   "quickstart": "import { verifySignature } from '@pqblocks/post-quantum-verify';\n\nconst algorithm = 'ML-DSA-65';\nconst { subtle } = crypto;\nconst keys = await subtle.generateKey(algorithm, false, ['sign', 'verify']);\nconst publicKey = new Uint8Array(await subtle.exportKey('raw-public', keys.publicKey));\nconst message = new TextEncoder().encode('release-1');\nconst signature = new Uint8Array(await subtle.sign(algorithm, keys.privateKey, message));\nconst check = () => verifySignature({ algorithm, publicKey, signature, message });\n\nif (await check() !== true) throw Error('Unexpected rejection');\nmessage[0] ^= 1;\nif (await check() !== false) throw Error('Unexpected acceptance');\nconsole.log('Original accepted. Modified message rejected.');\n",
    "quickstart_lang": "javascript",
    "examples": [
     "release.js"
    ],
    "docs": {
     "README.md": "https://github.com/PQBlocks/post-quantum-verify/blob/main/README.md",
-    "BENCHMARKS.md": "https://github.com/PQBlocks/post-quantum-verify/blob/main/BENCHMARKS.md"
+    "AGENTS.md": "https://github.com/PQBlocks/post-quantum-verify/blob/main/AGENTS.md",
+    "SECURITY_NOTES.md": "https://github.com/PQBlocks/post-quantum-verify/blob/main/SECURITY_NOTES.md",
+    "TESTING.md": "https://github.com/PQBlocks/post-quantum-verify/blob/main/TESTING.md",
+    "BENCHMARKS.md": "https://github.com/PQBlocks/post-quantum-verify/blob/main/BENCHMARKS.md",
+    "EVIDENCE.md": "https://github.com/PQBlocks/post-quantum-verify/blob/main/EVIDENCE.md",
+    "VERIFICATION_REPORT.md": "https://github.com/PQBlocks/post-quantum-verify/blob/main/VERIFICATION_REPORT.md",
+    "USE_CASES.md": "https://github.com/PQBlocks/post-quantum-verify/blob/main/USE_CASES.md",
+    "CHANGELOG.md": "https://github.com/PQBlocks/post-quantum-verify/blob/main/CHANGELOG.md"
    },
    "sections": [
-    "Install",
+    "Installation",
+    "Quickstart",
+    "Architecture",
     "Check a release",
     "Check a raw signature",
-    "Evidence and development"
+    "Evidence and development",
+    "Reference"
    ],
+   "node": ">=24.7.0",
    "verified": true,
    "verified_on": "2026-12-27"
   },
