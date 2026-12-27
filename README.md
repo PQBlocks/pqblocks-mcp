@@ -13,11 +13,11 @@ claude mcp add pqblocks -- uvx --from git+https://github.com/PQBlocks/pqblocks-m
 ![Python](https://img.shields.io/badge/python-%3E%3D3.10-1e40af?style=flat-square)
 ![Licence](https://img.shields.io/badge/licence-Apache--2.0-334155?style=flat-square)
 [![M8ven Score](https://m8ven.ai/badge/mcp/pqblocks-pqblocks-mcp-vqbf6x?v=79aca79d6dff4989a5d9d0ae38c48430)](https://m8ven.ai/mcp/pqblocks-pqblocks-mcp-vqbf6x?s=readme)
-[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-0e7490?style=flat-square)](https://pqblocks.github.io/ai/mcp/)
+[![Docs](https://img.shields.io/badge/docs-docs.pqblocks.org-0e7490?style=flat-square)](https://docs.pqblocks.org/ai/mcp/)
 [![Glama score](https://glama.ai/mcp/servers/PQBlocks/pqblocks-mcp/badges/score.svg)](https://glama.ai/mcp/servers/PQBlocks/pqblocks-mcp)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/pqblocks/pqblocks-mcp)
 [![TensorBlock MCP index](https://img.shields.io/badge/TensorBlock-MCP%20index-111827?style=flat-square)](https://www.tensorblock.co/mcp/servers/github-pqblocks-pqblocks-mcp-359610b6)
-[![All listings](https://img.shields.io/badge/all%20listings-pqblocks.github.io%2Ffind--us-a78bfa?style=flat-square)](https://pqblocks.github.io/find-us/)
+[![All listings](https://img.shields.io/badge/all%20listings-pqblocks.org%2Ffind--us-a78bfa?style=flat-square)](https://pqblocks.org/find-us/)
 
 ## Why PQBlocks MCP
 
@@ -89,7 +89,7 @@ for f in check_config('key = rsa.generate_private_key(key_size=2048)')["findings
 ## Security notes
 
 - The server reads only its bundled catalog. It makes no network calls and executes no code it receives.
-- `check_config` is a pattern match on algorithm names. It cannot see algorithms chosen at runtime or hidden behind library defaults, and it says so in every response. Use [`pqblocks-scan`](https://pqblocks.github.io/packages/scan/) for a whole repository.
+- `check_config` is a pattern match on algorithm names. It cannot see algorithms chosen at runtime or hidden behind library defaults, and it says so in every response. Use [`pqblocks-scan`](https://docs.pqblocks.org/packages/scan/) for a whole repository.
 - Recommendations point to pre-1.0 packages that are not FIPS 140-3 / CMVP validated or externally audited; each package's `SECURITY_NOTES.md` has the details.
 
 ## Verification
@@ -103,4 +103,4 @@ pip install -e ".[test]" && pytest -q
 
 ## Part of PQBlocks
 
-[PQBlocks](https://pqblocks.github.io) builds verified building blocks for the post-quantum era. See also [`pqblocks-skills`](https://github.com/PQBlocks/pqblocks-skills) (Claude skill, Cursor rule, AGENTS.md) and the [package catalog](https://pqblocks.github.io/packages/). Licensed under Apache-2.0.
+[PQBlocks](https://pqblocks.org) builds verified building blocks for the post-quantum era. See also [`pqblocks-skills`](https://github.com/PQBlocks/pqblocks-skills) (Claude skill, Cursor rule, AGENTS.md) and the [package catalog](https://docs.pqblocks.org/packages/). Licensed under Apache-2.0.
