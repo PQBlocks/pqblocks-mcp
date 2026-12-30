@@ -3575,5 +3575,40 @@
    "verified": true,
    "verified_on": "2026-12-30"
   }
+ ],
+ "rust": [
+  {
+   "package": "pqblocks-verify",
+   "ecosystem": "rust",
+   "version": "0.1.0",
+   "summary": "Verify pure ML-DSA or require both Ed25519 and ML-DSA on a release manifest.",
+   "url": "https://github.com/PQBlocks/pqblocks-verify",
+   "guide": "https://docs.pqblocks.org/packages/rust/verify/",
+   "tag": "v0.1.0",
+   "registry": "https://crates.io/crates/pqblocks-verify/0.1.0",
+   "install": "cargo add pqblocks-verify@0.1.0"
+  },
+  {
+   "package": "pqblocks-spki",
+   "ecosystem": "rust",
+   "version": "0.1.0",
+   "summary": "Identify the algorithm and intended role of a public key in a certificate.",
+   "url": "https://github.com/PQBlocks/pqblocks-spki",
+   "guide": "https://docs.pqblocks.org/packages/rust/spki/",
+   "tag": "v0.1.0",
+   "registry": "https://crates.io/crates/pqblocks-spki/0.1.0",
+   "install": "cargo add pqblocks-spki@0.1.0"
+  },
+  {
+   "package": "pqblocks-tls-evidence",
+   "ecosystem": "rust",
+   "version": "0.1.0",
+   "summary": "Record which key exchange a Rust TLS connection actually negotiated.",
+   "url": "https://github.com/PQBlocks/pqblocks-tls-evidence",
+   "guide": "https://docs.pqblocks.org/packages/rust/tls-evidence/",
+   "tag": "v0.1.0",
+   "registry": "https://crates.io/crates/pqblocks-tls-evidence/0.1.0",
+   "install": "cargo add pqblocks-tls-evidence@0.1.0"
+  }
  ]
 }
