@@ -3,7 +3,7 @@
 from .catalog import recommend, snippet, check_configuration, list_catalog
 from .server import recommend_package, get_snippet, check_config, list_packages
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [
     "recommend_package",
     "get_snippet",

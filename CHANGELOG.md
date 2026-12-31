@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-01
+
+### Added
+- Reproducible Python desktop bundle, offline installation test and MCP Registry metadata.
+
 ### Changed
 - The `sdk` extra now requires `mcp>=1.30,<2`, the version the SDK transport is tested with.
 

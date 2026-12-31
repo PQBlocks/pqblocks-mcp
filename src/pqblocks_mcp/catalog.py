@@ -1,6 +1,6 @@
 """PQBlocks catalog: package facts, recommendations and a classical-crypto checker.
 
-All package facts come from catalog.json, the catalog published at https://pqblocks.github.io/catalog.json.
+All package facts come from catalog.json, the catalog published at https://docs.pqblocks.org/catalog.json.
 It is built from the package repositories (pyproject.toml, README.md, examples/) and every README
 quickstart in it was executed against its package. A scheduled job syncs it into this package, so
 new packages appear without code changes. Nothing here describes an API by hand.

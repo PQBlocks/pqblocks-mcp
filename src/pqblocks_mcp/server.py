@@ -19,7 +19,7 @@ from .tool_defs import INSTRUCTIONS, TOOLS
 
 # stdout carries the protocol; logs go to stderr
 logger = logging.getLogger("pqblocks-mcp")
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")   # newest first
 def recommend_package(task_description: str) -> Dict[str, Any]:
     """Recommend the optimal PQBlocks library for a specific post-quantum or optimization task."""

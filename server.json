@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.PQBlocks/pqblocks-mcp",
+  "title": "PQBlocks (Post Quantum Blocks)",
+  "description": "Find post-quantum libraries, runnable examples and quantum-inspired solvers in a local catalog.",
+  "repository": {
+    "url": "https://github.com/PQBlocks/pqblocks-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://docs.pqblocks.org/ai/mcp/",
+  "version": "0.1.1",
+  "packages": [{
+    "registryType": "mcpb",
+    "identifier": "https://github.com/PQBlocks/pqblocks-mcp/releases/download/v0.1.1/pqblocks-mcp-0.1.1.mcpb",
+    "fileSha256": "eb92bccbb4a6764b9411c496fe7b379dabb8a3d8496ba6e301d13cf638ed5832",
+    "transport": {"type": "stdio"}
+  }]
+}

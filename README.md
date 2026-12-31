@@ -1,4 +1,4 @@
-# pqblocks-mcp
+# PQBlocks MCP · Post Quantum Blocks
 
 An MCP server that tells AI coding agents which PQBlocks package to use, with install lines and quickstarts verified to run.
 Use it in Claude Code, Claude Desktop, Cursor, VS Code or any Model Context Protocol client when you add or migrate post-quantum cryptography, audit code for RSA and ECC, or pick a quantum-inspired solver.
@@ -18,6 +18,16 @@ claude mcp add pqblocks -- uvx --from git+https://github.com/PQBlocks/pqblocks-m
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/pqblocks/pqblocks-mcp)
 [![TensorBlock MCP index](https://img.shields.io/badge/TensorBlock-MCP%20index-111827?style=flat-square)](https://www.tensorblock.co/mcp/servers/github-pqblocks-pqblocks-mcp-359610b6)
 [![All listings](https://img.shields.io/badge/all%20listings-pqblocks.org%2Ffind--us-a78bfa?style=flat-square)](https://pqblocks.org/find-us/)
+
+## Install the desktop bundle
+
+[Download PQBlocks MCP 0.1.1](https://github.com/PQBlocks/pqblocks-mcp/releases/download/v0.1.1/pqblocks-mcp-0.1.1.mcpb) for a desktop client that supports Python MCP bundles. Install Python 3.10 or newer first. The client needs `python3` on macOS and Linux or `python` on Windows. Open the file with your client, review the permissions and enable the extension.
+
+Try asking **“Which package can verify a detached ML-DSA signature in JavaScript? Show the installation command and the documented example.”** Review the package documentation before using suggested code.
+
+The bundle runs a local stdio process with four tools and no third-party Python dependencies. It reads the catalog included in this release. The client may send prompts and tool results to its configured model provider. Never supply private keys, tokens or confidential files.
+
+The desktop snapshot stays fixed. Use a newer release to refresh it. To reproduce this bundle, check out the release tag and run `python3 -IS scripts/build_mcpb.py`. Compare its SHA-256 digest with `packages[0].fileSha256` in [server.json](server.json) at the same tag.
 
 ## Why PQBlocks MCP
 
