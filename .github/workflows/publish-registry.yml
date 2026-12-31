@@ -27,6 +27,6 @@ jobs:
           curl -fsSL --retry 3 https://github.com/modelcontextprotocol/registry/releases/download/v1.8.63/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
           echo "f941fe70294f400d98705b584c889d68172409eca22b392cc1e0a59eaf2ae043  publisher.tar.gz" | sha256sum -c -
           tar -xzf publisher.tar.gz mcp-publisher
-          ./mcp-publisher validate server.json --online
           ./mcp-publisher login github-oidc
+          ./mcp-publisher validate server.json --online
           ./mcp-publisher publish
